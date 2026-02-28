@@ -12,6 +12,22 @@ export interface TaskResponse {
 }
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL
+const API_BASE_KEY = 'douyin_api_base_url'
+
+export function getApiBaseUrl(): string {
+  if (typeof window === 'undefined') {
+    return API_BASE
+  }
+  const saved = window.localStorage.getItem(API_BASE_KEY)?.trim()
+  return saved || API_BASE
+}
+
+export function setApiBaseUrl(url: string): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  window.localStorage.setItem(API_BASE_KEY, url.trim())
+}
 
 export interface DownloadProgress {
   loaded: number
@@ -20,7 +36,7 @@ export interface DownloadProgress {
 }
 
 export async function createTask(shareText: string): Promise<{ task_id: string }> {
-  const res = await fetch(`${API_BASE}/api/tasks`, {
+  const res = await fetch(`${getApiBaseUrl()}/api/tasks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ share_text: shareText }),
@@ -32,7 +48,7 @@ export async function createTask(shareText: string): Promise<{ task_id: string }
 }
 
 export async function getTask(taskId: string): Promise<TaskResponse> {
-  const res = await fetch(`${API_BASE}/api/tasks/${taskId}`)
+  const res = await fetch(`${getApiBaseUrl()}/api/tasks/${taskId}`)
   if (!res.ok) {
     throw new Error(`Query task failed: ${res.status}`)
   }
@@ -40,7 +56,7 @@ export async function getTask(taskId: string): Promise<TaskResponse> {
 }
 
 export function resolveDownloadUrl(relativeUrl: string): string {
-  return `${API_BASE}${relativeUrl}`
+  return `${getApiBaseUrl()}${relativeUrl}`
 }
 
 export async function downloadWithProgress(

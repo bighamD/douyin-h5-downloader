@@ -26,6 +26,24 @@
         </button>
       </section>
 
+      <section class="card p-4">
+        <p class="text-sm text-nyc-soft">API 地址（Cloudflare Tunnel）</p>
+        <div class="mt-2 flex gap-2">
+          <input
+            v-model="apiBaseInput"
+            type="url"
+            placeholder="https://api.example.com"
+            class="w-full rounded-xl border border-nyc-border bg-black/20 px-3 py-2 text-sm outline-none focus:border-nyc-accent"
+          />
+          <button
+            class="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-black"
+            @click="saveApiBase"
+          >
+            保存
+          </button>
+        </div>
+      </section>
+
       <section v-if="task" class="card p-4">
         <p class="text-sm text-nyc-soft">任务ID: {{ task.task_id }}</p>
         <p class="mt-2 text-base">状态: <span class="font-semibold">{{ statusLabel(task.status) }}</span></p>
@@ -70,7 +88,9 @@ import { onBeforeUnmount, ref } from 'vue'
 import {
   createTask,
   downloadWithProgress,
+  getApiBaseUrl,
   getTask,
+  setApiBaseUrl,
   type TaskResponse,
   type TaskStatus,
 } from './api'
@@ -78,6 +98,7 @@ import {
 const shareText = ref('')
 const loading = ref(false)
 const task = ref<TaskResponse | null>(null)
+const apiBaseInput = ref(getApiBaseUrl())
 const downloadState = ref({
   inProgress: false,
   loaded: 0,
@@ -146,6 +167,13 @@ const startDownload = async (): Promise<void> => {
       updated_at: new Date().toISOString(),
     }
   }
+}
+
+const saveApiBase = (): void => {
+  if (!apiBaseInput.value.trim()) {
+    return
+  }
+  setApiBaseUrl(apiBaseInput.value)
 }
 
 const markDownloading = async (): Promise<void> => {

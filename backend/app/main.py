@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -146,8 +146,8 @@ def get_task(task_id: str) -> TaskStatusResponse:
         return _task_to_response(task)
 
 
-@app.get("/api/tasks/{task_id}/download")
-def download_task_file(task_id: str, token: str = Query(...)) -> FileResponse | JSONResponse:
+@app.get("/api/tasks/{task_id}/download", response_model=None)
+def download_task_file(task_id: str, token: str = Query(...)) -> Response:
     with lock:
         task = tasks.get(task_id)
         if not task:

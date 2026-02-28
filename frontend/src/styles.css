@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-[#0A0A0A] text-white font-sans;
+  background-image: radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.16), transparent 36%),
+    radial-gradient(circle at 80% 90%, rgba(14, 116, 144, 0.20), transparent 42%);
+}
+
+.card {
+  @apply rounded-2xl border border-nyc-border bg-nyc-card;
+}
